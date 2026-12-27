@@ -11,13 +11,11 @@ jobs:
     strategy:
       matrix:
         include:
-          - runner: macos-14
-            target: aarch64-apple-darwin
+          - target: aarch64-apple-darwin
             arch: arm64-apple-silicon
-          - runner: macos-13
-            target: x86_64-apple-darwin
+          - target: x86_64-apple-darwin
             arch: x86_64-intel
-    runs-on: ${{ matrix.runner }}
+    runs-on: macos-latest
     steps:
       - uses: actions/checkout@v4
 
@@ -26,6 +24,7 @@ jobs:
           targets: ${{ matrix.target }}
 
       - name: Run tests
+        if: matrix.target == 'aarch64-apple-darwin'
         run: cargo test --workspace
 
       - name: Build release binary with USB support
