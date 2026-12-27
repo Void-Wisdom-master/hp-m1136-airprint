@@ -222,24 +222,18 @@ pub mod usb_impl {
                 .devices()
                 .map_err(|e| TransportError::Usb(e.to_string()))?;
 
-            // Prefer exact HP M1136 / M1136P PID (03f0:042a) so another HP printer on the
-            // same Mac is never targeted accidentally; fall back to any HP Printer Class.
-            let mut candidates = Vec::new();
+            // Strictly match HP M1136 / M1136P PID (03f0:042a) so another HP printer on the
+            // same Mac is never targeted accidentally with incompatible ZjStream data.
             for dev in devices.iter() {
                 let Ok(desc) = dev.device_descriptor() else {
                     continue;
                 };
-                if desc.vendor_id() != HP_VENDOR_ID {
+                if desc.vendor_id() != HP_VENDOR_ID || desc.product_id() != HP_M1136_PRODUCT_ID {
                     continue;
                 }
                 let Some((interface_num, out_endpoint)) = find_printer_bulk_out(&dev) else {
                     continue;
                 };
-                candidates.push((desc.product_id() == HP_M1136_PRODUCT_ID, desc, dev, interface_num, out_endpoint));
-            }
-            candidates.sort_by_key(|(is_exact, _, _, _, _)| std::cmp::Reverse(*is_exact));
-
-            if let Some((_, desc, dev, interface_num, out_endpoint)) = candidates.into_iter().next() {
                 let handle = dev
                     .open()
                     .map_err(|e| TransportError::Usb(format!("failed to open USB device: {e}")))?;

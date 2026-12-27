@@ -13,7 +13,7 @@ use m1136_usb::PrinterTransport;
 use std::collections::BTreeMap;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
-use tracing::{error, warn};
+use tracing::{error, info, warn};
 
 const IPP_CONTENT_TYPE: &str = "application/ipp";
 pub const MAX_HTTP_BODY_BYTES: usize = 64 * 1024 * 1024;
@@ -96,6 +96,14 @@ impl AppState {
             }
         };
 
+        info!(
+            op = format_args!("0x{:04x}", req.operation_id),
+            req_id = req.request_id,
+            job_id = ?req.job_id,
+            doc_format = ?req.document_format,
+            payload_len = req.payload.len(),
+            "IPP request"
+        );
         match req.operation_id {
             OP_GET_PRINTER_ATTRIBUTES => handle_get_printer_attributes(self, &req),
             OP_VALIDATE_JOB => handle_validate_job(&req),
@@ -345,6 +353,7 @@ fn handle_print_job(state: &AppState, req: &IppRequest) -> Vec<u8> {
 
 fn handle_send_document(state: &AppState, req: &IppRequest) -> Vec<u8> {
     if !is_supported_document_format(req.document_format.as_deref()) {
+        warn!(doc_format = ?req.document_format, "Send-Document unsupported format");
         return IppResponseBuilder::new(
             req.version_major,
             req.version_minor,
@@ -361,6 +370,7 @@ fn handle_send_document(state: &AppState, req: &IppRequest) -> Vec<u8> {
         .unwrap_or_else(|e| e.into_inner())
         .contains_key(&job_id)
     {
+        warn!(job_id, "Send-Document job not found");
         return IppResponseBuilder::new(
             req.version_major,
             req.version_minor,
@@ -390,14 +400,17 @@ fn handle_send_document(state: &AppState, req: &IppRequest) -> Vec<u8> {
             b.attr_i32(TAG_ENUM, "job-state", 9);
             b.finish()
         }
-        Err(e) => IppResponseBuilder::new(
-            req.version_major,
-            req.version_minor,
-            STATUS_SERVER_ERROR_INTERNAL,
-            req.request_id,
-        )
-        .attr_str(TAG_TEXT_NO_LANG, "status-message", &e.to_string())
-        .finish(),
+        Err(e) => {
+            error!(job_id, error = %e, "Send-Document failed");
+            IppResponseBuilder::new(
+                req.version_major,
+                req.version_minor,
+                STATUS_SERVER_ERROR_INTERNAL,
+                req.request_id,
+            )
+            .attr_str(TAG_TEXT_NO_LANG, "status-message", &e.to_string())
+            .finish()
+        }
     }
 }
 

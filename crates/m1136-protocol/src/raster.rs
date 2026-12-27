@@ -6,6 +6,7 @@ use crate::{ProtocolError, Result};
 pub const MAX_PAGE_WIDTH: u32 = 16_384;
 pub const MAX_PAGE_HEIGHT: u32 = 24_576;
 pub const MAX_PAGE_BYTES: usize = 32 * 1024 * 1024;
+pub const MAX_RAW_RASTER_BYTES: usize = 60 * 1024 * 1024;
 pub const MAX_PAGES_PER_JOB: usize = 500;
 
 /// Packed 1-bit MSB-first monochrome bitmap.
@@ -417,17 +418,17 @@ pub fn decode_pwg_raster(input: &[u8]) -> Result<Vec<MonoBitmap>> {
         }
 
         let height = hdr.height as usize;
-        if bpl > MAX_PAGE_BYTES {
+        if bpl > MAX_RAW_RASTER_BYTES {
             return Err(ProtocolError::InvalidDimensions(format!(
-                "bytes_per_line {bpl} exceeds safety limit {MAX_PAGE_BYTES}"
+                "bytes_per_line {bpl} exceeds safety limit {MAX_RAW_RASTER_BYTES}"
             )));
         }
         let total_raw = bpl
             .checked_mul(height)
             .ok_or_else(|| ProtocolError::InvalidDimensions("PWG raster size overflow".into()))?;
-        if total_raw > MAX_PAGE_BYTES {
+        if total_raw > MAX_RAW_RASTER_BYTES {
             return Err(ProtocolError::InvalidDimensions(format!(
-                "PWG raster page size {total_raw} exceeds safety limit {MAX_PAGE_BYTES}"
+                "PWG raster page size {total_raw} exceeds safety limit {MAX_RAW_RASTER_BYTES}"
             )));
         }
         let mut raw = Vec::with_capacity(total_raw);
