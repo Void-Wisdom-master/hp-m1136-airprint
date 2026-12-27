@@ -1,0 +1,38 @@
+;; Minimal Seatbelt sandbox for offline testing (no USB, no mDNS, no personal files).
+;; Usage:
+;;   sandbox-exec -f macos/m1136-offline.sb -D BIN_PATH=/path/to/m1136-airprint -D DATA_DIR=/tmp/m1136-offline-test \
+;;     /path/to/m1136-airprint serve --dump-dir /tmp/m1136-offline-test --no-mdns
+(version 1)
+(deny default)
+
+;; Execute only the target binary
+(allow process-exec (literal (param "BIN_PATH")))
+(allow process-fork (with no-report))
+
+;; Read-only system runtime libraries
+(allow file-read*
+    (literal (param "BIN_PATH"))
+    (literal "/dev/urandom")
+    (literal "/dev/random")
+    (literal "/dev/null")
+    (subpath "/usr/lib")
+    (subpath "/System/Library")
+    (subpath "/Library/Preferences/Logging"))
+(allow file-read-metadata
+    (literal "/")
+    (subpath "/Users")
+    (literal "/tmp")
+    (literal "/private")
+    (literal "/private/tmp"))
+
+;; Read/write strictly confined to dedicated DATA_DIR
+(allow file-read* file-write*
+    (subpath (param "DATA_DIR")))
+
+;; Loopback-only IPP server on 127.0.0.1:8631 (zero outbound internet)
+(allow network-bind (local ip "localhost:8631"))
+(allow network-inbound (local ip "localhost:8631"))
+
+;; Minimal kernel/sysctl reads needed by Rust/Tokio runtime
+(allow sysctl-read)
+(allow mach-lookup (global-name "com.apple.system.logger"))

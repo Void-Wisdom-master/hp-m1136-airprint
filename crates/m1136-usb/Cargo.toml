@@ -1,0 +1,15 @@
+[package]
+name = "m1136-usb"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Printer transport abstraction, safe file dump transport, and optional rusb USB bulk transport"
+
+[features]
+default = []
+usb = ["dep:rusb"]
+
+[dependencies]
+thiserror.workspace = true
+tracing.workspace = true
+rusb = { workspace = true, optional = true }

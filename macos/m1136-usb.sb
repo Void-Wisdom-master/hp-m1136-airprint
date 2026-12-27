@@ -1,0 +1,55 @@
+;; Minimal Seatbelt sandbox for real HP M1136P USB + local AirPrint operation.
+;; Blocks personal directories (Desktop/Documents/Downloads/SSH/Keychain),
+;; outbound internet, and spawning arbitrary subprocesses.
+;; Usage:
+;;   sandbox-exec -f ~/.local/share/m1136-airprint/m1136-usb.sb \
+;;     -D BIN_PATH="$HOME/.local/bin/m1136-airprint" \
+;;     -D DATA_DIR="$HOME/Library/Logs/m1136-airprint" \
+;;     "$HOME/.local/bin/m1136-airprint" serve
+(version 1)
+(deny default)
+
+;; Execute only the single installed binary
+(allow process-exec (literal (param "BIN_PATH")))
+
+;; Read-only system runtime libraries
+(allow file-read*
+    (literal (param "BIN_PATH"))
+    (literal "/dev/urandom")
+    (literal "/dev/random")
+    (literal "/dev/null")
+    (subpath "/usr/lib")
+    (subpath "/System/Library")
+    (subpath "/Library/Preferences/Logging"))
+(allow file-read-metadata
+    (literal "/")
+    (subpath "/Users")
+    (literal "/tmp")
+    (literal "/private")
+    (literal "/private/tmp"))
+
+;; Read/write strictly confined to dedicated DATA_DIR (logs)
+(allow file-read* file-write*
+    (subpath (param "DATA_DIR")))
+
+;; Network: strictly loopback IPP server (localhost:8631) only.
+;; mDNS/UDP 5353 and mDNSResponder are intentionally omitted so macOS Sequoia/Tahoe
+;; Local Network Privacy never blocks background LaunchAgent discovery.
+(allow network-bind (local ip "localhost:8631"))
+(allow network-inbound (local ip "localhost:8631"))
+
+;; USB user-space IOKit access for libusb/rusb (get-properties required for VID/PID enum)
+(allow iokit-get-properties)
+(allow iokit-open
+(allow iokit-open
+    (iokit-user-client-class "IOUSBDeviceUserClientV2")
+    (iokit-user-client-class "IOUSBInterfaceUserClientV3")
+    (iokit-user-client-class "AppleUSBHostDeviceUserClient")
+    (iokit-user-client-class "AppleUSBHostInterfaceUserClient")
+    (iokit-user-client-class "IOUSBHostDevice")
+    (iokit-user-client-class "IOUSBHostInterface"))
+
+;; Minimal Mach/sysctl lookups for Rust/Tokio runtime
+(allow sysctl-read)
+(allow mach-lookup
+    (global-name "com.apple.system.logger"))

@@ -1,0 +1,17 @@
+[package]
+name = "m1136-ipp"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "Minimal safe IPP Everywhere / AirPrint server and mDNS-SD advertiser for HP M1136"
+
+[dependencies]
+m1136-protocol = { path = "../m1136-protocol" }
+m1136-usb = { path = "../m1136-usb" }
+thiserror.workspace = true
+tracing.workspace = true
+tokio.workspace = true
+axum.workspace = true
+bytes.workspace = true
+http.workspace = true
+mdns-sd.workspace = true

@@ -1,0 +1,48 @@
+name: Build macOS Zero-Rust Packages
+
+on:
+  workflow_dispatch:
+  push:
+    tags:
+      - "v*"
+
+jobs:
+  build-macos:
+    strategy:
+      matrix:
+        include:
+          - runner: macos-14
+            target: aarch64-apple-darwin
+            arch: arm64-apple-silicon
+          - runner: macos-13
+            target: x86_64-apple-darwin
+            arch: x86_64-intel
+    runs-on: ${{ matrix.runner }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.target }}
+
+      - name: Run tests
+        run: cargo test --workspace
+
+      - name: Build release binary with USB support
+        run: cargo build --release --target ${{ matrix.target }} --features usb --bin m1136-airprint
+
+      - name: Package zero-Rust macOS bundle
+        run: |
+          OUT="hp-m1136-macos-${{ matrix.arch }}"
+          mkdir -p "$OUT/prebuilt" "$OUT/macos" "$OUT/docs"
+          cp "target/${{ matrix.target }}/release/m1136-airprint" "$OUT/prebuilt/m1136-airprint"
+          chmod +x "$OUT/prebuilt/m1136-airprint"
+          cp macos/m1136.sh macos/m1136-offline.sb macos/m1136-usb.sb "$OUT/macos/"
+          chmod +x "$OUT/macos/m1136.sh"
+          cp docs/MACOS_GUIDE.md "$OUT/docs/"
+          zip -r "${OUT}.zip" "$OUT"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: hp-m1136-macos-${{ matrix.arch }}
+          path: hp-m1136-macos-${{ matrix.arch }}.zip

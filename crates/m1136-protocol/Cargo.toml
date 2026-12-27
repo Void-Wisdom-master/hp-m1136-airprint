@@ -1,0 +1,16 @@
+[package]
+name = "m1136-protocol"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "HP LaserJet Pro M1136/M1136P PJL/ZjStream protocol codec, JBIG1 encoder, and PWG-Raster/PBM converter"
+
+[features]
+default = ["jbigkit"]
+jbigkit = []
+
+[dependencies]
+thiserror.workspace = true
+
+[build-dependencies]
+cc.workspace = true

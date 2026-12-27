@@ -1,0 +1,25 @@
+[package]
+name = "m1136-cli"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+description = "CLI entrypoint for hp-m1136-airprint"
+
+[[bin]]
+name = "m1136-airprint"
+path = "src/main.rs"
+
+[features]
+default = []
+usb = ["m1136-usb/usb"]
+
+[dependencies]
+m1136-protocol = { path = "../m1136-protocol" }
+m1136-usb = { path = "../m1136-usb" }
+m1136-ipp = { path = "../m1136-ipp" }
+anyhow.workspace = true
+axum.workspace = true
+clap.workspace = true
+tokio.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
