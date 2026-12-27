@@ -8,6 +8,7 @@
 ;;     "$HOME/.local/bin/m1136-airprint" serve
 (version 1)
 (deny default)
+(import "system.sb")
 
 ;; Execute only the single installed binary
 (allow process-exec (literal (param "BIN_PATH")))
@@ -40,7 +41,6 @@
 
 ;; USB user-space IOKit access for libusb/rusb (get-properties required for VID/PID enum)
 (allow iokit-get-properties)
-(allow iokit-open
 (allow iokit-open
     (iokit-user-client-class "IOUSBDeviceUserClientV2")
     (iokit-user-client-class "IOUSBInterfaceUserClientV3")

@@ -4,10 +4,11 @@
 ;;     /path/to/m1136-airprint serve --dump-dir /tmp/m1136-offline-test --no-mdns
 (version 1)
 (deny default)
+(import "system.sb")
 
 ;; Execute only the target binary
 (allow process-exec (literal (param "BIN_PATH")))
-(allow process-fork (with no-report))
+(deny process-fork (with no-report))
 
 ;; Read-only system runtime libraries
 (allow file-read*
