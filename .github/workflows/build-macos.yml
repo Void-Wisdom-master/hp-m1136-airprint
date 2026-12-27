@@ -8,6 +8,8 @@ on:
 
 jobs:
   build-macos:
+    permissions:
+      contents: read
     strategy:
       matrix:
         include:
@@ -45,3 +47,29 @@ jobs:
         with:
           name: hp-m1136-macos-${{ matrix.arch }}
           path: hp-m1136-macos-${{ matrix.arch }}.zip
+
+  release:
+    name: Publish GitHub Release
+    needs: build-macos
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Download macOS packages
+        uses: actions/download-artifact@v4
+        with:
+          path: release-assets
+          merge-multiple: true
+
+      - name: Create or update GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+            gh release upload "${GITHUB_REF_NAME}" release-assets/*.zip --clobber
+          else
+            gh release create "${GITHUB_REF_NAME}" release-assets/*.zip \
+              --title "${GITHUB_REF_NAME} - HP M1136P macOS Zero-Rust Packages" \
+              --generate-notes
+          fi
