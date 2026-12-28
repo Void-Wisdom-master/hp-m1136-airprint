@@ -89,6 +89,7 @@ cargo run -- serve --dump-dir ./out-jobs --no-mdns
 
 感谢以下贡献者的代码、文档与真机实测反馈：
 
+- [@githoldder](https://github.com/githoldder)（KDcl）— Seatbelt 沙箱配置修复、600 DPI A4 灰度页上限与错误日志修复、精确匹配 `03f0:042a` USB PID 及 macOS ARM64 真机实测（[#1](https://github.com/Void-Wisdom-master/hp-m1136-airprint/issues/1)、[#2](https://github.com/Void-Wisdom-master/hp-m1136-airprint/pull/2)）
 - [@Guihua-ISTP](https://github.com/Guihua-ISTP)（yunjie Peng）— Apple Silicon（M5）/ macOS 27.2.1 真机实测、常见问题排查文档与 `macos/m1136.sh` 可执行权限修复（[#3](https://github.com/Void-Wisdom-master/hp-m1136-airprint/pull/3)）
 
 ## 声明与许可证
