@@ -13,7 +13,7 @@
 ### 方式一：下载安装包版（推荐，无需安装 Rust）
 
 1. 打开 [Releases 最新版本](https://github.com/Void-Wisdom-master/hp-m1136-airprint/releases/latest)，按 Mac 芯片下载对应压缩包：
-   - **Apple Silicon（M1 / M2 / M3 / M4）**：`hp-m1136-macos-arm64-apple-silicon.zip`
+   - **Apple Silicon（M1 / M2 / M3 / M4 / M5）**：`hp-m1136-macos-arm64-apple-silicon.zip`
    - **Intel Mac**：`hp-m1136-macos-x86_64-intel.zip`
 2. 解压后进入目录，运行安装（旧版升级直接覆盖重跑即可）：
    ```bash
@@ -64,7 +64,7 @@ sudo lpadmin -p HP-LaserJet-M1136 -E -v ipp://127.0.0.1:8631/ipp/print -m everyw
 ./macos/m1136.sh uninstall     # 一键干净卸载
 ```
 
-详见 [docs/MACOS_GUIDE.md](docs/MACOS_GUIDE.md)、[docs/DESIGN.md](docs/DESIGN.md) 与 [docs/CAPTURE_GUIDE.md](docs/CAPTURE_GUIDE.md)。
+详见 [docs/MACOS_GUIDE.md](docs/MACOS_GUIDE.md)（含队列「已暂停」恢复、USB 排查与手动双面打印说明）、[docs/DESIGN.md](docs/DESIGN.md) 与 [docs/CAPTURE_GUIDE.md](docs/CAPTURE_GUIDE.md)。
 
 ## 开发者常用命令
 

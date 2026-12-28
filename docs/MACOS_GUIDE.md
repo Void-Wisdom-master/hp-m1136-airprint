@@ -89,3 +89,45 @@ log stream --predicate 'subsystem == "com.apple.sandbox"'
 ```
 
 若发现被拒绝的 `iokit-user-client-class` 或 `mach-lookup`，按需精准补一条到 [m1136-usb.sb](../macos/m1136-usb.sb) 即可，切勿放宽 `(deny default)`。
+
+---
+
+## 七、 常见问题与排查（FAQ）
+
+> 以下条目基于 **Apple Silicon（`arm64` / `AppleT8142USBXHCI`）+ macOS 27.2.1 + HP LaserJet Professional M1136 MFP (`03f0:042a`, `FWVER:20120901`)** 真机实测反馈整理。
+
+### 1. 打印队列显示「已暂停」，插上线后依然不出纸
+
+- **原因**：如果在打印机未插线、未开机或转接头未识别时发起了打印，后端日志（`~/Library/Logs/m1136-airprint/stdout.log`）会记录：
+  ```text
+  ERROR m1136_ipp::server: Send-Document failed ... error=transport error: no matching HP printer found on USB
+  ```
+  macOS 的 CUPS 随后会报「无法将文稿添加到打印工作」并**自动停用/暂停** `HP-LaserJet-M1136` 队列。即使之后插好线、`./macos/m1136.sh status` 已正常识别到 `03f0:042a`，后续任务仍会卡在已暂停队列里不会发送。
+- **解决**：确认 `./macos/m1136.sh status` 能看到 HP USB 设备后，点击打印队列窗口右上角的 **「▶」（继续）**，或在终端执行：
+  ```bash
+  cupsenable HP-LaserJet-M1136
+  ```
+  待打印任务会自动恢复并输出。
+
+### 2. macOS 27.x 下 `SPUSBDataType` 没有输出，如何确认系统是否认到打印机？
+
+- 在较新的 macOS 27.x 上，查询 USB 树需改用：
+  ```bash
+  system_profiler SPUSBHostDataType
+  ```
+- 如果里面只有内置的 `USB 3.1 Bus` 而没有外接 Hub 或 `HP LaserJet Professional M1136 MFP`，优先排查：
+  1. 打印机背面电源开关是否打开（非彻底断电状态）；
+  2. Type-C 转接头/扩展坞是否松动，或 USB-B 线是否支持数据传输；
+  3. **系统设置 → 隐私与安全性 → 允许配件连接** 中是否拦截了新 USB 配件。
+
+### 3. 打印弹窗里为什么没有「双面打印」选项？
+
+- **原因**：HP LaserJet Pro M1136 / M1136P 硬件本身不支持自动双面翻面（无 Duplexer），本项目也未上报 IPP `sides-supported` 属性。
+- **替代方案（手动双面）**：在 macOS 打印弹窗（`⌘ + P`）展开 **「纸张处理」**：
+  1. **「要打印的页面」** 选 **「仅奇数页」** 打印；
+  2. 打完后将纸叠按出纸方向翻面放回进纸盒；
+  3. 再次 `⌘ + P`，将 **「要打印的页面」** 改为 **「仅偶数页」**（若顺序相反可把「页面顺序」设为「逆序」）打印即可。
+
+### 4. 从源码 `git clone` 后执行 `./macos/m1136.sh install` 提示 `permission denied`
+
+- 本次提交已为 `macos/m1136.sh` 补齐 Git 可执行权限位（`100755`）。若仍遇到旧副本权限不足，可执行一次 `chmod +x macos/m1136.sh` 或使用 `bash ./macos/m1136.sh install`。
