@@ -85,6 +85,12 @@ cargo run -- encode test.pbm -o test.zjs
 cargo run -- serve --dump-dir ./out-jobs --no-mdns
 ```
 
+## 贡献者
+
+感谢以下贡献者的代码、文档与真机实测反馈：
+
+- [@Guihua-ISTP](https://github.com/Guihua-ISTP)（yunjie Peng）— Apple Silicon（M5）/ macOS 27.2.1 真机实测、常见问题排查文档与 `macos/m1136.sh` 可执行权限修复（[#3](https://github.com/Void-Wisdom-master/hp-m1136-airprint/pull/3)）
+
 ## 声明与许可证
 
 - 本项目为非官方开源互操作性工具，与 HP Inc. 无任何隶属或背书关系；`HP` 与 `LaserJet` 为惠普公司注册商标。
